@@ -29,6 +29,7 @@ def main() -> int:
     ) as tmp:
         tmp.write(LINE)
         tmp_path = Path(tmp.name)
+    os.chmod(tmp_path, 0o644)
     os.replace(tmp_path, target)
     return 0
 
