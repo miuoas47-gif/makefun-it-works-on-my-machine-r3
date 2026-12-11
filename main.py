@@ -7,19 +7,29 @@ the same bytes on every run, no arguments, no network, no input.
 """
 
 import os
+import tempfile
 from pathlib import Path
 
+MAX_CHARS = 200
+
 LINE = (
-    "because my laptop's clock is stuck on the one Tuesday in March "
-    "the deploy actually worked, and the CEO was watching at 9 a.m. "
-    "when it didn't."
+    "because my laptop's clock is frozen at 9 a.m. on the one Tuesday "
+    "in March the deploy passed, the Tuesday the CEO was watching it fail."
 )
 
 
 def main() -> int:
+    if "\n" in LINE or len(LINE) > MAX_CHARS:
+        raise ValueError("excuse must be a single line under the cap")
     out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    target = out_dir / "entry.txt"
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=out_dir, delete=False
+    ) as tmp:
+        tmp.write(LINE)
+        tmp_path = Path(tmp.name)
+    os.replace(tmp_path, target)
     return 0
 
 
